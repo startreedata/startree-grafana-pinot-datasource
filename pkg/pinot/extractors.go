@@ -7,7 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/big"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -190,10 +191,11 @@ func ExtractColumn(results *ResultTable, colIdx int) (any, error) {
 			return extractDouble(results.Rows[rowIdx][colIdx])
 		})
 	case DataTypeBigDecimal:
-		// ref: https://github.com/apache/pinot/issues/8418
-		return extractTypedColumn(results.RowCount(), colIdx, func(rowIdx int) (*big.Int, error) {
-			var val big.Int
-			return &val, val.UnmarshalText([]byte(defaultIfNil[string](results.Rows[rowIdx][colIdx], "0")))
+		// Pinot quotes BIG_DECIMAL values (ref: https://github.com/apache/pinot/issues/8418).
+		// Keep Pinot's text so no precision is lost; it may hold a fraction.
+		return extractTypedColumn(results.RowCount(), colIdx, func(rowIdx int) (string, error) {
+			val := defaultIfNil[string](results.Rows[rowIdx][colIdx], "0")
+			return val, validateBigDecimal(val)
 		})
 	case DataTypeString:
 		return extractTypedColumn(results.RowCount(), colIdx, func(rowIdx int) (string, error) {
@@ -280,23 +282,36 @@ func ExtractColumnAsDoubles(results *ResultTable, colIdx int) ([]float64, error)
 		return extractTypedColumn[float64](results.RowCount(), colIdx, func(rowIdx int) (float64, error) {
 			return extractDouble(results.Rows[rowIdx][colIdx])
 		})
-	}
-
-	col, err := ExtractColumn(results, colIdx)
-	if err != nil {
-		return nil, err
-	}
-
-	switch rawVals := col.(type) {
-	case []*big.Int:
-		vals := make([]float64, results.RowCount())
-		for i := range rawVals {
-			vals[i], _ = rawVals[i].Float64()
-		}
-		return vals, nil
+	case DataTypeBigDecimal:
+		return extractTypedColumn[float64](results.RowCount(), colIdx, func(rowIdx int) (float64, error) {
+			return parseBigDecimalAsDouble(defaultIfNil[string](results.Rows[rowIdx][colIdx], "0"))
+		})
 	default:
 		return nil, errors.New("not a numeric column")
 	}
+}
+
+// bigDecimalPattern is the plain or scientific notation of a Java BigDecimal.
+// A grammar check, unlike big.Rat, never expands an exponent such as 1e1000000.
+var bigDecimalPattern = regexp.MustCompile(`^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$`)
+
+func validateBigDecimal(s string) error {
+	if !bigDecimalPattern.MatchString(s) {
+		return fmt.Errorf("invalid BIG_DECIMAL value %q", s)
+	}
+	return nil
+}
+
+func parseBigDecimalAsDouble(s string) (float64, error) {
+	if err := validateBigDecimal(s); err != nil {
+		return 0, err
+	}
+	val, err := strconv.ParseFloat(s, 64)
+	// Beyond the float64 range ParseFloat returns a signed infinity or zero, as a DOUBLE column would hold.
+	if errors.Is(err, strconv.ErrRange) {
+		return val, nil
+	}
+	return val, err
 }
 
 func extractDouble(v interface{}) (float64, error) {
@@ -506,7 +521,6 @@ func DecodeJsonFromColumn[V any](results *ResultTable, colIdx int) ([]V, error) 
 
 // Aliases keep complex union terms compatible with Grafana's source scanner.
 type (
-	bigIntColumnValue    = *big.Int
 	bytesColumnValue     = []byte
 	timestampColumnValue = time.Time
 	jsonColumnValue      = json.RawMessage
@@ -514,7 +528,7 @@ type (
 )
 
 type NativeColumnType interface {
-	int32 | int64 | float32 | float64 | bigIntColumnValue | bool | string | bytesColumnValue | timestampColumnValue | jsonColumnValue | mapColumnValue
+	int32 | int64 | float32 | float64 | bool | string | bytesColumnValue | timestampColumnValue | jsonColumnValue | mapColumnValue
 }
 
 func extractTypedColumn[V NativeColumnType](rowCount int, colIdx int, getter func(rowIdx int) (V, error)) ([]V, error) {
