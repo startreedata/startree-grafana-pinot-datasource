@@ -15,6 +15,9 @@
 | npm        | 10.8.2  | Bundled with Node.js 20.20.2                    | https://docs.npmjs.com/cli/v10/                         |
 | Playwright | 1.56.1  | After `npm ci`, run `npm exec -- playwright install --with-deps chromium` | https://playwright.dev/docs/intro |
 
+Add the Go binary install directory to your `PATH` so the shell can find Mage.
+The default directory is `$HOME/go/bin`.
+
 ### Backend
 
 The backend code handles all interactions with Pinot and provides the data to the frontend.
