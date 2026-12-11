@@ -75,10 +75,13 @@ for Grafana 10 and React 17.
 
 #### Braces security override
 
-The build dependencies temporarily replace `braces` with
-`@dieub/braces-depth-guard@3.0.3-pn.3` to address
-[CVE-2026-93687](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm). The published fork
-was checked against [source commit 305a2e4bfe324bb53c336c1b03387ee1251c926f](https://github.com/dieub/braces-depth-guard/commit/305a2e4bfe324bb53c336c1b03387ee1251c926f).
+The build dependencies replace `braces` with
+`@dieub/braces-depth-guard@3.0.3-pn.3`. [PR #260](https://github.com/startreedata/startree-grafana-pinot-datasource/pull/260)
+introduced the pin after the Grafana release validator flagged
+[CVE-2026-93687](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm).
+The GitHub Advisory Database withdrew the advisory on October 23, 2026.
+The published fork was checked against
+[source commit 305a2e4bfe324bb53c336c1b03387ee1251c926f](https://github.com/dieub/braces-depth-guard/commit/305a2e4bfe324bb53c336c1b03387ee1251c926f).
 It limits combined brace/parenthesis nesting to 100. Deeper strings throw
 `SyntaxError`; direct AST operations reject excessive depth with `RangeError`.
 This intentional input limit prevents recursive stack exhaustion.
