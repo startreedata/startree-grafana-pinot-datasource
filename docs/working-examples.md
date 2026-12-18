@@ -22,7 +22,10 @@ Have a recipe that works for you? Add it. See [Adding an example](#adding-an-exa
 
 - The examples use **PinotQL** queries in **Code** mode (Query Type: PinotQL, then Code).
 - They were verified with plugin **v1.1.12**. `$__adHocFilter`, `$__conditionalAll` and
-  `$__searchFilter` need v1.1.3 or later.
+  `$__searchFilter` need v1.1.3 or later. The `-- $__noTimeRange` comment the examples end with
+  is for v1.1.12 and later, which warn when a query ignores the time range; the comment hides
+  that warning. Older versions have no such warning and treat the line as an ordinary SQL
+  comment, so the queries run unchanged.
 - Panels in these examples use the **Table** display, so the result is easy to read. The macros work
   the same in Time Series panels.
 
@@ -66,9 +69,24 @@ $__conditionalAll(<condition>, $<variable>)
 
 **1. Create the variable.** Dashboard settings > Variables > New variable:
 
-- Type: **Query**, Data source: your Pinot data source
-- Query type: **Sql Query**, Table: `flight_table_via_s3`
+- Type: **Query**, Name: **`airline`** (the panel query refers to it as `$airline`)
+- Data source: your Pinot data source
+- Query type: **Sql Query**, Table: `flight_table_via_s3`, and this query, which lists the values
+  for the dropdown:
+
+  ```sql
+  SELECT DISTINCT "Airline"
+  FROM "flight_table_via_s3"
+  ORDER BY "Airline"
+  LIMIT 100
+  -- $__noTimeRange
+  ```
+
 - Under *Selection options*, turn on **Multi-value** and **Include All option**
+
+If the name doesn't match, the panel fails: `$__conditionalAll` can't find the variable, so it
+keeps the condition, and the unreplaced `${airline:singlequote}` reaches Pinot as a syntax error.
+To make this dropdown searchable, see [`$__searchFilter`](#search-a-variable-dropdown-as-you-type-__searchfilter).
 
 ![Selection options with Multi-value and Include All option turned on](images/working-examples/variable-selection-options.png)
 
@@ -106,6 +124,11 @@ a code query that says where they go, and `$__adHocFilter` marks that place.
 **1. Add an ad hoc filter variable.** Dashboard settings > Variables > New variable, type
 **Ad hoc filters**, data source: your Pinot data source.
 
+The **Filters** picker lists the columns of the table chosen in the panel query's **Table** field.
+Code mode lets you leave that field empty, but then the picker has no columns to offer, so set it.
+The picker doesn't suggest values for code-mode panels: after choosing a column and operator, type
+the value, for example `Hyderabad`, and press Enter.
+
 **2. Put the macro in the `WHERE` clause.**
 
 ```sql
@@ -136,6 +159,8 @@ doesn't use it, so it still shows every airline.
 **Notes**
 
 - Supported operators: `=`, `!=`, `<`, `>`, `=~` (regex match) and `!~` (regex doesn't match).
+  These are the six the picker offers. A filter with any other operator, for example one set
+  through the URL or the API, is dropped without a warning, so it has no effect.
 - Column names are quoted and values are escaped, so a filter value can't change the query. A value
   such as `x' OR '1'='1` matches nothing.
 - Values are sent as strings. For `<` and `>` on numeric columns, Pinot converts the string to the
