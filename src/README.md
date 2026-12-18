@@ -113,6 +113,10 @@ To simplify syntax and to allow for dynamic parts, like date range filters, the 
 
 _* Indicates an optional parameter._
 
+For step-by-step recipes with screenshots, such as dropping a filter when **All** is selected or
+searching a variable dropdown as you type, see the
+[working examples](https://github.com/startreedata/startree-grafana-pinot-datasource/blob/main/docs/working-examples.md).
+
 #### Using the dashboard time range
 
 A code-mode query only follows the dashboard time picker if its SQL uses one of the time macros above
