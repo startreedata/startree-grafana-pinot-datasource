@@ -158,12 +158,11 @@ doesn't use it, so it still shows every airline.
 
 **Notes**
 
-- Supported operators: `=`, `!=`, `<`, `>`, `=~` (regex match) and `!~` (regex doesn't match).
-  These are the six the picker offers. A filter with any other operator, for example one set
-  through the URL or the API, is dropped without a warning, so it has no effect.
+- The plugin supports `=`, `!=`, `<`, `>`, `<=`, `>=`, `=~` (regex match) and `!~` (regex doesn't match).
+  Versions through 1.1.15 ignore `<=` and `>=`. The plugin silently skips unsupported operators.
 - Column names are quoted and values are escaped, so a filter value can't change the query. A value
   such as `x' OR '1'='1` matches nothing.
-- Values are sent as strings. For `<` and `>` on numeric columns, Pinot converts the string to the
+- Values are sent as strings. For range comparisons on numeric columns, Pinot converts the string to the
   column's type.
 - In a query with subqueries, put the macro in the subquery whose columns the filters refer to.
 

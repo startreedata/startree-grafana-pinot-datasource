@@ -19,7 +19,7 @@ type AdHocFilter struct {
 // caller can skip it.
 //
 // Grafana sends values as strings, so they're always rendered as quoted string literals. Numeric
-// `<` / `>` comparisons therefore rely on Pinot's implicit cast of the literal to the column type.
+// range comparisons therefore rely on Pinot's implicit cast of the literal to the column type.
 // ponytail: string-literal values only; add per-column type-aware unquoting if numeric range
 // filters on big columns prove too slow.
 func AdHocFilterExpr(filter AdHocFilter) SqlExpr {
@@ -39,6 +39,10 @@ func AdHocFilterExpr(filter AdHocFilter) SqlExpr {
 		return SqlExpr(fmt.Sprintf(`%s < %s`, columnExpr, valueExpr))
 	case ">":
 		return SqlExpr(fmt.Sprintf(`%s > %s`, columnExpr, valueExpr))
+	case "<=":
+		return SqlExpr(fmt.Sprintf(`%s <= %s`, columnExpr, valueExpr))
+	case ">=":
+		return SqlExpr(fmt.Sprintf(`%s >= %s`, columnExpr, valueExpr))
 	case "=~":
 		return SqlExpr(fmt.Sprintf(`REGEXP_LIKE(%s, %s)`, columnExpr, valueExpr))
 	case "!~":
