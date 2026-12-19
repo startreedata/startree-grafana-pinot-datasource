@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix `$__adHocFilter` silently ignoring `<=` and `>=` filters on dashboards.
+
 - Fix queries that fail when a `BIG_DECIMAL` column holds a fraction, for example `LEAST(GREATEST(COUNT(*) - 29.0, 0.0), 1.0)` in the multi-stage engine. The value was decoded as an integer, so the whole query failed with `cannot unmarshal "1.0" into a *big.Int`. Table results keep Pinot's exact text; time series read the value as a float.
 
 ## 1.1.15
