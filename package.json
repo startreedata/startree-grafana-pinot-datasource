@@ -120,7 +120,7 @@
     "uuid": "^11.1.1",
     "@opentelemetry/core": "^2.8.0",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "^9.0.7"
+      "minimatch": "11.0.12"
     },
     "moment": "^2.31.0",
     "braces": "npm:@dieub/braces-depth-guard@3.0.3-pn.3",
@@ -136,6 +136,9 @@
     },
     "ol-mapbox-style": {
       "ol": "7.5.2"
+    },
+    "@grafana/ui": {
+      "i18next": "26.3.4"
     }
   }
 }
