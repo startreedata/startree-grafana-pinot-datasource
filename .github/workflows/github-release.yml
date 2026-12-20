@@ -439,19 +439,8 @@ jobs:
           # be skipped and the release would pass. The check below fails the step instead.
           export PLUGIN_VALIDATOR_OSV_CONFIG="$RUNNER_TEMP/osv-scanner-validator.toml"
           cat > "$PLUGIN_VALIDATOR_OSV_CONFIG" <<'TOML'
-          # picomatch ReDoS via single-branch repeated extglobs. Every published version (<= 4.0.7) is
-          # affected and no patched release exists yet (fixes are open in micromatch/picomatch).
-          # picomatch is only a dev/build dependency here (jest, webpack and eslint tooling); it is not
-          # bundled into module.js or the backend. Remove these entries once a patched picomatch ships.
-          [[IgnoredVulns]]
-          id = "GHSA-fc5q-39xc-vjpf"
-          ignoreUntil = 2027-01-31
-          reason = "picomatch: no patched release; dev/build-only dependency, not shipped in the plugin"
-
-          [[IgnoredVulns]]
-          id = "CVE-2026-112366"
-          ignoreUntil = 2027-01-31
-          reason = "Alias of GHSA-fc5q-39xc-vjpf (see above)"
+          # GHSA-fc5q-39xc-vjpf (CVE-2026-112366) was withdrawn on 2026-11-18.
+          IgnoredVulns = []
           TOML
           python3 - "$PLUGIN_VALIDATOR_OSV_CONFIG" <<'PYTHON'
           import datetime, sys, tomllib
