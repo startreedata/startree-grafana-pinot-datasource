@@ -146,6 +146,7 @@
     },
     "test-exclude": {
       "minimatch": "11.0.12"
-    }
+    },
+    "parse5": "8.1.1"
   }
 }
