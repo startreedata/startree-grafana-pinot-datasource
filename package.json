@@ -50,7 +50,7 @@
     "eslint-plugin-react-hooks": "^4.2.0",
     "eslint-webpack-plugin": "^4.0.1",
     "fork-ts-checker-webpack-plugin": "^8.0.0",
-    "glob": "^14.0.6",
+    "glob": "^14.0.9",
     "identity-obj-proxy": "3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -140,7 +140,7 @@
     "@grafana/ui": {
       "i18next": "26.3.4"
     },
-    "glob": "^14.0.6",
+    "glob": "$glob",
     "file-entry-cache": {
       "flat-cache": "4.0.1"
     },
